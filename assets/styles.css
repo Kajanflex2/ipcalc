@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ipcalc-modern — styles
+   ipcalc-modern - styles
    Dark-first design. Teal/cyan accent, gradient borders, subtle motion.
    Theme via data-theme on <html>. Motion respects prefers-reduced-motion.
    ========================================================================== */
@@ -162,6 +162,14 @@ body {
   margin: 0 auto;
   padding: 22px 24px 0;
 }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+a.icon-btn { text-decoration: none; }
 
 .brand {
   display: inline-flex;

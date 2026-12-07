@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ipcalc-modern — app logic
+   ipcalc-modern - app logic
    Vanilla JS, no dependencies. IPv4 (32-bit) and IPv6 (BigInt 128-bit).
    ========================================================================== */
 
@@ -596,7 +596,7 @@
     });
   });
 
-  // Copy — event delegation
+  // Copy - event delegation
   results.addEventListener('click', function (event) {
     const btn = event.target.closest('.copy-btn');
     if (!btn) return;

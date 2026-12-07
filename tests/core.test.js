@@ -173,4 +173,4 @@ check('rejects invalid inputs', () => {
 
 // ---------------- Summary ----------------
 
-console.log('\n' + passed + ' checks passed' + (process.exitCode ? ' — WITH FAILURES' : '.'));
+console.log('\n' + passed + ' checks passed' + (process.exitCode ? ' - WITH FAILURES' : '.'));

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kajanflex2.github.io/ipcalc/sitemap.xml

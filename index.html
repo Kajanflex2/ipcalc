@@ -3,8 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ipcalc — IPv4 &amp; IPv6 subnet calculator</title>
-  <meta name="description" content="Modern IPv4 and IPv6 subnet calculator: netmask, network, broadcast, usable host range and binary breakdown — computed live in your browser.">
+  <title>ipcalc - IP calculator &amp; subnet calculator (IPv4 &amp; IPv6)</title>
+  <meta name="description" content="Free online IP calculator and subnet calculator for IPv4 and IPv6: netmask, network, broadcast, usable host range and binary breakdown, computed live in your browser.">
+  <link rel="canonical" href="https://kajanflex2.github.io/ipcalc/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ipcalc">
+  <meta property="og:title" content="ipcalc - IP calculator &amp; subnet calculator (IPv4 &amp; IPv6)">
+  <meta property="og:description" content="Free online IP calculator and subnet calculator for IPv4 and IPv6, computed live in your browser.">
+  <meta property="og:url" content="https://kajanflex2.github.io/ipcalc/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ipcalc - IP calculator &amp; subnet calculator">
+  <meta name="twitter:description" content="Free online IP calculator and subnet calculator for IPv4 and IPv6, computed live in your browser.">
   <meta name="theme-color" content="#060a11">
   <script>
     (function () {
@@ -17,6 +26,19 @@
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232dd4bf'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='18' font-weight='700' fill='%23041016' text-anchor='middle'%3E/%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "ipcalc",
+      "url": "https://kajanflex2.github.io/ipcalc/",
+      "description": "Free online IP calculator and subnet calculator for IPv4 and IPv6.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  </script>
 </head>
 <body>
   <div class="bg" aria-hidden="true">
@@ -29,7 +51,13 @@
       <span class="brand-mark">/</span>
       <span class="brand-name">ipcalc</span>
     </a>
-    <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark and light theme">
+    <div class="topbar-actions">
+      <a class="icon-btn" href="https://github.com/Kajanflex2/ipcalc" target="_blank" rel="noopener" aria-label="View source on GitHub" title="View source on GitHub">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2.01-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"></path>
+        </svg>
+      </a>
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark and light theme">
       <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4"></circle>
         <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
@@ -38,6 +66,7 @@
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
       </svg>
     </button>
+    </div>
   </header>
 
   <main class="page">
@@ -45,7 +74,7 @@
       <p class="eyebrow">IPv4 · IPv6 · CIDR</p>
       <h1 class="hero-title">Decode any <span class="grad">subnet</span></h1>
       <p class="tagline">
-        Type an address and its prefix — network, broadcast, usable hosts and
+        Type an address and its prefix - network, broadcast, usable hosts and
         binary breakdown, computed live as you type.
       </p>
 
