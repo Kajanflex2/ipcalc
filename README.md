@@ -2,6 +2,8 @@
 
 A modern **IPv4 + IPv6 subnet calculator** that runs entirely in your browser.
 
+**Live:** https://kajanflex2.github.io/ipcalc/
+
 Inspired by the classic `ipcalc` ([jodies.de](http://jodies.de/ipcalc) /
 [kjokjo/ipcalc](https://github.com/kjokjo/ipcalc)), rebuilt as a dependency-free
 static site — no build step, no server, no tracking.
