@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ipcalc — IPv4 &amp; IPv6 subnet calculator</title>
+  <meta name="description" content="Modern IPv4 and IPv6 subnet calculator: netmask, network, broadcast, usable host range and binary breakdown — computed live in your browser.">
+  <meta name="theme-color" content="#060a11">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('ipcalc-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232dd4bf'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='18' font-weight='700' fill='%23041016' text-anchor='middle'%3E/%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="bg-glow glow-a"></span>
+    <span class="bg-glow glow-b"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ipcalc home">
+      <span class="brand-mark">/</span>
+      <span class="brand-name">ipcalc</span>
+    </a>
+    <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark and light theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">IPv4 · IPv6 · CIDR</p>
+      <h1 class="hero-title">Decode any <span class="grad">subnet</span></h1>
+      <p class="tagline">
+        Type an address and its prefix — network, broadcast, usable hosts and
+        binary breakdown, computed live as you type.
+      </p>
+
+      <form id="calc-form" class="calc-bar" autocomplete="off" spellcheck="false">
+        <span class="prompt" aria-hidden="true">❯</span>
+        <label for="ip-input" class="visually-hidden">IP address and prefix</label>
+        <input
+          id="ip-input"
+          class="ip-input"
+          type="text"
+          inputmode="text"
+          placeholder="192.168.1.1/24   or   2001:db8::1/64"
+          aria-describedby="error-message"
+          required>
+        <button type="submit" class="calc-btn">
+          Calculate
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </form>
+
+      <div class="examples" aria-label="Examples">
+        <span class="examples-label">Try</span>
+        <button type="button" class="example" data-value="192.168.1.1/24">192.168.1.1/24</button>
+        <button type="button" class="example" data-value="10.0.0.0/8">10.0.0.0/8</button>
+        <button type="button" class="example" data-value="172.16.5.10/12">172.16.5.10/12</button>
+        <button type="button" class="example" data-value="203.0.113.42/26">203.0.113.42/26</button>
+        <button type="button" class="example" data-value="2001:db8::1/64">2001:db8::1/64</button>
+        <button type="button" class="example" data-value="fe80::cafe/10">fe80::cafe/10</button>
+      </div>
+
+      <p id="error-message" class="error-message" role="alert" hidden></p>
+    </section>
+
+    <section id="results" class="results" aria-live="polite" hidden></section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
