@@ -16,6 +16,8 @@ static site - no build step, no server, no tracking.
   last address, address count, address type (global unicast, link-local,
   ULA, multicast…).
 - **Live calculation** as you type, plus shareable URLs (`#2001:db8::1/64`).
+- **Subnet split** — divide any network into smaller prefixes, with a table of
+  ranges and host counts (IPv4 and IPv6, capped at 256 rows shown).
 - Binary breakdown with network bits and host bits highlighted.
 - One-click copy on every value.
 - Dark / light theme (remembered), responsive from phones to wide screens,

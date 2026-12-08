@@ -11,7 +11,7 @@ const CUT = SRC.indexOf('  // Wiring');
 assert(CUT > 0, 'Wiring marker not found in app.js');
 
 const exposed = SRC.slice(0, CUT) +
-  '\n  return { parseQuery, parseIPv4, ipv6ToBigInt, parseIPv6Groups, compressIPv6, expandIPv6, classifyIPv4, classifyIPv6 };\n})';
+  '\n  return { parseQuery, parseIPv4, ipv6ToBigInt, parseIPv6Groups, compressIPv6, expandIPv6, classifyIPv4, classifyIPv6, splitNetwork };\n})';
 const factory = vm.runInNewContext('(' + exposed + ')', {});
 const core = factory();
 
@@ -156,6 +156,38 @@ check('compression RFC 5952', () => {
   for (const [groups, expected] of cases) {
     assert.strictEqual(core.compressIPv6(groups), expected);
   }
+});
+
+// ---------------- Subnet splitting ----------------
+
+check('splitNetwork IPv4 /24 -> /26', () => {
+  const d = core.parseQuery('192.168.1.0/24');
+  const r = core.splitNetwork(d, 26);
+  assert.strictEqual(r.total, 4n);
+  assert.strictEqual(r.shown, 4);
+  const nets = Array.from(r.subnets, (s) => s.network);
+  assert.deepStrictEqual(nets, [0xc0a80100, 0xc0a80140, 0xc0a80180, 0xc0a801c0]);
+  assert.strictEqual(r.subnets[0].broadcast, 0xc0a8013f);
+  assert.strictEqual(r.subnets[3].broadcast, 0xc0a801ff);
+  assert.strictEqual(r.subnets[3].hosts, 62n);
+});
+
+check('splitNetwork IPv6 /64 -> /66', () => {
+  const d = core.parseQuery('2001:db8::/64');
+  const r = core.splitNetwork(d, 66);
+  assert.strictEqual(r.total, 4n);
+  const groups = Array.from({ length: 8 }, (_, i) => Number((r.subnets[1].network >> BigInt((7 - i) * 16)) & 0xffffn));
+  assert.strictEqual(core.compressIPv6(groups), '2001:db8:0:0:4000::');
+  assert.strictEqual(r.subnets[0].hosts, 1n << 62n);
+});
+
+check('splitNetwork caps the table and rejects bad prefixes', () => {
+  const d = core.parseQuery('10.0.0.0/8');
+  const r = core.splitNetwork(d, 20);
+  assert.strictEqual(r.total, 4096n);
+  assert.strictEqual(r.shown, 256);
+  assert.throws(() => core.splitNetwork(d, 8));
+  assert.throws(() => core.splitNetwork(d, 33));
 });
 
 // ---------------- Invalid inputs ----------------

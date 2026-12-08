@@ -280,6 +280,53 @@
     return { version: 6, addrValue, prefix, mask, network, first, last, count };
   }
 
+  // Split a network into smaller equal subnets (larger prefix).
+  function splitNetwork(data, newPrefix) {
+    const maxPrefix = data.version === 4 ? 32 : 128;
+    if (!Number.isInteger(newPrefix) || newPrefix <= data.prefix || newPrefix > maxPrefix) {
+      throw new CalcError('New prefix must be between /' + (data.prefix + 1) + ' and /' + maxPrefix + '.');
+    }
+
+    const total = 1n << BigInt(newPrefix - data.prefix);
+    const shown = total > 256n ? 256 : Number(total);
+    const subnets = [];
+
+    if (data.version === 4) {
+      const blockSize = Number(1n << BigInt(32 - newPrefix));
+      for (let i = 0; i < shown; i++) {
+        const network = (data.network + i * blockSize) >>> 0;
+        const broadcast = (network + blockSize - 1) >>> 0;
+        let first;
+        let last;
+        let hosts;
+        if (newPrefix === 32) {
+          first = network;
+          last = network;
+          hosts = 1n;
+        } else if (newPrefix === 31) {
+          first = network;
+          last = broadcast;
+          hosts = 2n;
+        } else {
+          first = (network + 1) >>> 0;
+          last = (broadcast - 1) >>> 0;
+          hosts = (1n << BigInt(32 - newPrefix)) - 2n;
+        }
+        subnets.push({ index: i, network: network, broadcast: broadcast, first: first, last: last, hosts: hosts });
+      }
+    } else {
+      const blockSize = 1n << BigInt(128 - newPrefix);
+      for (let i = 0; i < shown; i++) {
+        const network = data.network + BigInt(i) * blockSize;
+        const last = network + blockSize - 1n;
+        const first = newPrefix >= 127 ? network : network + 1n;
+        subnets.push({ index: i, network: network, first: first, last: last, hosts: blockSize });
+      }
+    }
+
+    return { total: total, shown: shown, subnets: subnets };
+  }
+
   // ------------------------------------------------------------------------
   // Input parsing
   // ------------------------------------------------------------------------
@@ -449,6 +496,104 @@
     return block;
   }
 
+  function buildSplitTable(data, newPrefix, subnets) {
+    const table = el('table', 'split-table');
+    const thead = el('thead');
+    const headRow = el('tr');
+    const cols = data.version === 4
+      ? ['#', 'Network', 'Range', 'Broadcast', 'Hosts']
+      : ['#', 'Network', 'First', 'Last', 'Addresses'];
+    cols.forEach(function (label) { headRow.appendChild(el('th', null, label)); });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = el('tbody');
+    subnets.forEach(function (subnet) {
+      const row = el('tr');
+      row.appendChild(el('td', null, String(subnet.index + 1)));
+      if (data.version === 4) {
+        row.appendChild(el('td', null, ipv4ToString(subnet.network) + '/' + newPrefix));
+        row.appendChild(el('td', null, ipv4ToString(subnet.first) + ' - ' + ipv4ToString(subnet.last)));
+        row.appendChild(el('td', null, ipv4ToString(subnet.broadcast)));
+        row.appendChild(el('td', null, formatInt(subnet.hosts)));
+      } else {
+        row.appendChild(el('td', null, ipv6ToString(subnet.network) + '/' + newPrefix));
+        row.appendChild(el('td', null, ipv6ToString(subnet.first)));
+        row.appendChild(el('td', null, ipv6ToString(subnet.last)));
+        row.appendChild(el('td', null, '2^' + (128 - newPrefix)));
+      }
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    return table;
+  }
+
+  function buildSplitPanel(data) {
+    const maxPrefix = data.version === 4 ? 32 : 128;
+    const block = el('div', 'split-block');
+
+    const head = el('div', 'split-head');
+    head.appendChild(el('h3', null, 'Split into subnets'));
+
+    if (data.prefix >= maxPrefix) {
+      block.appendChild(head);
+      block.appendChild(el('p', 'split-note', 'This is already a single address (/' + data.prefix + ').'));
+      return block;
+    }
+
+    const control = el('div', 'split-control');
+    control.appendChild(el('span', null, 'New prefix'));
+    const input = el('input', 'split-input');
+    input.type = 'number';
+    input.inputMode = 'numeric';
+    input.min = String(data.prefix + 1);
+    input.max = String(maxPrefix);
+    input.value = String(Math.min(data.prefix + 1, maxPrefix));
+    input.setAttribute('aria-label', 'New prefix');
+    const btn = el('button', 'split-btn', 'Split');
+    btn.type = 'button';
+    control.appendChild(input);
+    control.appendChild(btn);
+    head.appendChild(control);
+    block.appendChild(head);
+
+    const note = el('p', 'split-note');
+    const wrap = el('div', 'split-table-wrap');
+    block.appendChild(note);
+    block.appendChild(wrap);
+
+    function update() {
+      note.classList.remove('error');
+      wrap.innerHTML = '';
+      const newPrefix = Number(input.value);
+      let result;
+      try {
+        result = splitNetwork(data, newPrefix);
+      } catch (err) {
+        if (!(err instanceof CalcError)) throw err;
+        note.textContent = err.message;
+        note.classList.add('error');
+        return;
+      }
+      let message = formatInt(result.total) + ' ' + (result.total === 1n ? 'subnet' : 'subnets') + ' of /' + newPrefix;
+      if (result.total > BigInt(result.shown)) {
+        message += ' - showing the first ' + result.shown + '.';
+      }
+      note.textContent = message;
+      wrap.appendChild(buildSplitTable(data, newPrefix, result.subnets));
+    }
+
+    btn.addEventListener('click', update);
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        update();
+      }
+    });
+    update();
+    return block;
+  }
+
   function buildHead(data) {
     const head = el('div', 'results-head');
     const left = el('div', 'head-left');
@@ -521,6 +666,7 @@
     inner.appendChild(tiles);
     inner.appendChild(fields);
     inner.appendChild(data.version === 4 ? buildBinaryV4(data) : buildBinaryV6(data));
+    inner.appendChild(buildSplitPanel(data));
     card.appendChild(inner);
     container.appendChild(card);
     container.hidden = false;
